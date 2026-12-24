@@ -115,7 +115,18 @@ jobs:
           Verification:
           - SHA-256 APK: \`$(cut -d' ' -f1 SHA256SUMS.txt)\`
           - Signing certificate SHA-256: \`$CERT_SHA256\`"
-          gh release create "$tag" "$out" SHA256SUMS.txt --title "My Treatment ${tag}" --notes "$notes" --latest
+          # Daca release-ul exista deja (creat din pagina GitHub), doar atasam fisierele si notele de verificare.
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" "$out" SHA256SUMS.txt --clobber
+            body="$(gh release view "$tag" --json body -q .body)"
+            gh release edit "$tag" --latest --notes "$body
+
+          Verification:
+          - SHA-256 APK: \`$(cut -d' ' -f1 SHA256SUMS.txt)\`
+          - Signing certificate SHA-256: \`$CERT_SHA256\`"
+          else
+            gh release create "$tag" "$out" SHA256SUMS.txt --title "My Treatment ${tag}" --notes "$notes" --latest
+          fi
 
       - name: Pre-release pentru build de test
         if: "success() && steps.skip.outputs.skip != 'true' && !startsWith(github.ref, 'refs/tags/v')"
