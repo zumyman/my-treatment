@@ -28,7 +28,7 @@ $env:MYTHERAPY_CSV = '<cale către un export MyTherapy>'  # opțional, test pe d
 
 Nu există emulator. Ce ține de Android (UI, notificări, alarme) nu poate fi verificat pe PC: spune-i utilizatorului ce trebuie încercat pe telefon.
 
-**Build pe GitHub:** `.github/workflows/apk.yml` construiește APK-ul semnat la fiecare push pe `main` (pre-release `build-N`, se păstrează doar ultimul) și la fiecare etichetă `vX.Y` (release cu `TratamentulMeu-vX.Y.apk`). Cheia vine din secretele repo-ului (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). Așa utilizatorul primește APK-ul pe telefon fără PC.
+**Build pe GitHub:** `.github/workflows/apk.yml` construiește APK-ul semnat la fiecare push pe `main` (pre-release `build-N`, se păstrează doar ultimul) și la fiecare etichetă `vX.Y` (release cu `MyTreatment-vX.Y.apk`). Cheia vine din secretele repo-ului (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). Așa utilizatorul primește APK-ul pe telefon fără PC.
 
 **Versiuni noi: folosește skill-ul `release`** (`scripts/release.ps1`). Nu face pașii de mână.
 

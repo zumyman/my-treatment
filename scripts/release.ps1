@@ -3,7 +3,7 @@
 
   Pasi: verifica versiunea -> o creste in app/build.gradle.kts -> teste (inclusiv importul MyTherapy
   pe CSV-ul real, daca exista) -> APK semnat -> verifica ca APK-ul nu contine date personale ->
-  copiaza APK-ul ca TratamentulMeu-v<ver>.apk -> commit + eticheta git -> push pe GitHub (origin)
+  copiaza APK-ul ca MyTreatment-v<ver>.apk -> commit + eticheta git -> push pe GitHub (origin)
   -> backup pe NAS (bundle + APK) -> verifica backup-ul prin clonare.
 
   Inainte de orice, verifica pe GitHub sa nu existe modificari facute din alta parte (ex. de pe telefon)
@@ -62,12 +62,12 @@ function Sync-Nas([string]$ver) {
     Step "Backup NAS: $nas"
     New-Item -ItemType Directory -Force "$nas\apk", "$nas\cheie-semnare" | Out-Null
     # Bundle (nu depozit git pe NAS: acela pica verificarea safe.directory si nu vrem sa o slabim global).
-    $tmp = "$nas\TratamentulMeu.bundle.tmp"
+    $tmp = "$nas\MyTreatment.bundle.tmp"
     git bundle create $tmp --all | Out-Null
     if ($LASTEXITCODE) { Fail 'git bundle a esuat' }
-    Move-Item $tmp "$nas\TratamentulMeu.bundle" -Force
+    Move-Item $tmp "$nas\MyTreatment.bundle" -Force
     if ($ver) {
-        $apk = Join-Path $apkDir "TratamentulMeu-v$ver.apk"
+        $apk = Join-Path $apkDir "MyTreatment-v$ver.apk"
         if (Test-Path $apk) { Copy-Item $apk "$nas\apk\" -Force }
     }
     foreach ($f in 'tratament.jks', 'keystore.properties') {
@@ -76,7 +76,7 @@ function Sync-Nas([string]$ver) {
     # Verificare: clonare din bundle
     $v = Join-Path $scratch 'verify'
     Remove-Item $v -Recurse -Force -ErrorAction SilentlyContinue
-    git clone -q "$nas\TratamentulMeu.bundle" $v
+    git clone -q "$nas\MyTreatment.bundle" $v
     if ($LASTEXITCODE) { Fail 'clonarea din bundle-ul de pe NAS a esuat' }
     $head = git -C $v rev-parse HEAD
     if ($head -ne (git rev-parse HEAD)) { Fail 'bundle-ul de pe NAS nu contine ultimul commit' }
@@ -152,14 +152,14 @@ if ($DryRun) {
 }
 
 # --- APK cu versiunea in nume ---
-$dest = Join-Path $apkDir "TratamentulMeu-v$Version.apk"
+$dest = Join-Path $apkDir "MyTreatment-v$Version.apk"
 Copy-Item $built $dest -Force
 Step "APK: $dest"
 
 # --- git ---
 Step "Git: commit + eticheta v$Version"
 git add -A
-$msg = "Tratamentul meu v${Version}: $Message`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+$msg = "My Treatment v${Version}: $Message`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 git -c user.name='Tratamentul meu' -c user.email='tratament@localhost' commit -q -m $msg
 if ($LASTEXITCODE) { Fail 'git commit a esuat' }
 git tag "v$Version"
