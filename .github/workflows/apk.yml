@@ -1,6 +1,6 @@
 # Construieste APK-ul semnat pe GitHub, ca sa nu fie nevoie de PC.
 #  - push pe main            -> pre-release "build-N" cu APK-ul (se pastreaza doar ultimul)
-#  - eticheta vX.Y (release) -> release "vX.Y" cu TratamentulMeu-vX.Y.apk
+#  - eticheta vX.Y (release) -> release "vX.Y" cu MyTreatment-vX.Y.apk
 #  - manual (Actions -> Run workflow) -> la fel ca un push pe main
 # Secrete necesare (Settings -> Secrets and variables -> Actions):
 #   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
@@ -107,15 +107,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="${GITHUB_REF_NAME}"
-          out="TratamentulMeu-${tag}.apk"
+          out="MyTreatment-${tag}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$out"
           sha256sum "$out" > SHA256SUMS.txt
           notes="$(git log -1 --format=%B "$tag" | head -1)
 
-          Verificare / Verification:
+          Verification:
           - SHA-256 APK: \`$(cut -d' ' -f1 SHA256SUMS.txt)\`
-          - Certificat de semnare / Signing certificate SHA-256: \`$CERT_SHA256\`"
-          gh release create "$tag" "$out" SHA256SUMS.txt --title "Tratamentul meu ${tag}" --notes "$notes" --latest
+          - Signing certificate SHA-256: \`$CERT_SHA256\`"
+          gh release create "$tag" "$out" SHA256SUMS.txt --title "My Treatment ${tag}" --notes "$notes" --latest
 
       - name: Pre-release pentru build de test
         if: "success() && steps.skip.outputs.skip != 'true' && !startsWith(github.ref, 'refs/tags/v')"
@@ -123,7 +123,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="build-${GITHUB_RUN_NUMBER}"
-          out="TratamentulMeu-${VER}-build${GITHUB_RUN_NUMBER}.apk"
+          out="MyTreatment-${VER}-build${GITHUB_RUN_NUMBER}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$out"
           # pastreaza doar cel mai nou build de test
           gh release list --limit 100 --json tagName -q '.[].tagName' | grep '^build-' | while read -r old; do
@@ -132,8 +132,8 @@ jobs:
           sha256sum "$out" > SHA256SUMS.txt
           notes="$(git log -1 --format=%s)
 
-          Verificare / Verification:
+          Verification:
           - SHA-256 APK: \`$(cut -d' ' -f1 SHA256SUMS.txt)\`
-          - Certificat de semnare / Signing certificate SHA-256: \`$CERT_SHA256\`"
+          - Signing certificate SHA-256: \`$CERT_SHA256\`"
           gh release create "$tag" "$out" SHA256SUMS.txt --prerelease --target "$GITHUB_SHA" \
-            --title "Build de test ${GITHUB_RUN_NUMBER} (bazat pe v${VER})" --notes "$notes"
+            --title "My Treatment - test build ${GITHUB_RUN_NUMBER} (based on v${VER})" --notes "$notes"

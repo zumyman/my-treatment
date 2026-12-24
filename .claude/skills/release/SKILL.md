@@ -1,6 +1,6 @@
 ---
 name: release
-description: Lansează o versiune nouă a aplicației Android „Tratamentul meu” - crește versiunea, rulează testele (inclusiv importul MyTherapy pe datele reale), construiește APK-ul semnat TratamentulMeu-vX.Y.apk, face commit + etichetă git, le urcă pe GitHub și actualizează backup-ul (dacă e configurat). Folosește-l când utilizatorul cere o versiune nouă, un APK nou, „publică”, „fă release”, „vreau să instalez modificările” sau după ce o modificare a aplicației e gata de instalat pe telefon.
+description: Lansează o versiune nouă a aplicației Android „Tratamentul meu” - crește versiunea, rulează testele (inclusiv importul MyTherapy pe datele reale), construiește APK-ul semnat MyTreatment-vX.Y.apk, face commit + etichetă git, le urcă pe GitHub și actualizează backup-ul (dacă e configurat). Folosește-l când utilizatorul cere o versiune nouă, un APK nou, „publică”, „fă release”, „vreau să instalez modificările” sau după ce o modificare a aplicației e gata de instalat pe telefon.
 ---
 
 # Lansare versiune nouă – Tratamentul meu
@@ -41,7 +41,7 @@ Dacă folderul de backup nu e accesibil (ex. NAS deconectat), lansarea locală s
 
 ## 4. După
 
-1. Trimite APK-ul cu SendUserFile: `TratamentulMeu-v<X.Y>.apk` din folderul afișat de script la final (`APK: ...`).
+1. Trimite APK-ul cu SendUserFile: `MyTreatment-v<X.Y>.apk` din folderul afișat de script la final (`APK: ...`).
 2. Spune-i utilizatorului, în română, pe scurt:
    - ce e nou în versiune;
    - că se instalează **peste** versiunea veche și datele rămân;
