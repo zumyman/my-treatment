@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Varianta pentru iconițele tematice (Android 13+): o singură culoare -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:pathData="M54,30A24,24 0,1 1,30 54" />
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-40">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M47,47h14a7,7 0,0 1,0 14h-14a7,7 0,0 1,0 -14z" />
+    </group>
+</vector>
