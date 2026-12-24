@@ -15,7 +15,7 @@ An Android app for keeping track of treatments: pills, injections, drops and mor
 
 ## Install
 
-1. Download the `.apk` from [Releases](../../releases/latest).
+1. Download the `.apk` from [Releases](../../releases).
 2. Open it on your phone and allow installing from that source.
 3. Allow notifications, and check *Settings* in the app so reminders ring on time.
 
@@ -39,7 +39,7 @@ Release builds are signed only if you provide your own `keystore.properties`.
 
 ## Pe scurt, în română
 
-Evidența tratamentelor: mementouri pentru doze, stoc, locul injecțiilor, istoric și raport PDF pentru medic. Datele rămân pe telefon. APK-ul se descarcă din [Releases](../../releases/latest).
+Evidența tratamentelor: mementouri pentru doze, stoc, locul injecțiilor, istoric și raport PDF pentru medic. Datele rămân pe telefon. APK-ul se descarcă din [Releases](../../releases).
 
 ## Disclaimer
 
