@@ -259,10 +259,10 @@ fun SettingsScreen(settings: AppSettings, repo: Repo) {
             SectionTitle(tr("Import din CSV", "Import from CSV"))
             Text(
                 tr(
-                    "Merge exportul din MyTherapy sau orice tabel CSV cu coloanele „Data” (și „Ora”), „Medicament” " +
+                    "Merge cu exporturi din aplicații asemănătoare sau cu orice tabel CSV cu coloanele „Data” (și „Ora”), „Medicament” " +
                         "și, opțional, „Doză” și „Stare” (luat / sărit). Istoricul se adaugă la datele existente; " +
                         "un import repetat nu dublează nimic.",
-                    "Works with the MyTherapy export or any CSV table with the columns “Date” (and “Time”), “Medication” " +
+                    "Works with exports from similar apps or any CSV table with the columns “Date” (and “Time”), “Medication” " +
                         "and, optionally, “Dose” and “Status” (taken / skipped). The history is added to existing data; " +
                         "importing again does not duplicate anything.",
                 ),

@@ -10,7 +10,7 @@ An Android app for keeping track of treatments: pills, injections, drops and mor
 - Dose log and history of treatment changes
 - PDF report for your doctor
 - Sync to your own WebDAV server (NAS, Nextcloud, ...)
-- CSV import (including the MyTherapy export)
+- CSV import (exports from similar apps, or any simple table)
 - English, Romanian, German, French, Spanish, Italian
 
 ## Install

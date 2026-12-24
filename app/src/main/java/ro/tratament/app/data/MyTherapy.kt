@@ -61,7 +61,7 @@ object MyTherapy {
         val table = parseCsv(text, delimiterOf(text))
         require(table.isNotEmpty()) { tr("Fișierul este gol.", "The file is empty.") }
         val h = table[0].map { it.trim().lowercase() }
-        return if ("scheduled_date" in h && "type" in h && "name" in h && "status" in h) Parsed(myTherapyRows(table), "MyTherapy")
+        return if ("scheduled_date" in h && "type" in h && "name" in h && "status" in h) Parsed(myTherapyRows(table), "CSV")
         else Parsed(genericRows(table), "CSV")
     }
 
@@ -224,9 +224,9 @@ object MyTherapy {
         val meds = d.meds.toMutableList()
         val newDoses = mutableListOf<DoseLog>()
         val newChanges = mutableListOf<TreatmentChange>()
-        val changeKeys = d.changes.map { "${it.medId}|${it.at}|${it.kind}|${it.details}" }.toHashSet()
+        val changeKeys = d.changes.map { changeKey(it) }.toHashSet()
         fun addChange(c: TreatmentChange) {
-            if (changeKeys.add("${c.medId}|${c.at}|${c.kind}|${c.details}")) newChanges += c
+            if (changeKeys.add(changeKey(c))) newChanges += c
         }
         var added = 0
         var merged = 0
@@ -358,6 +358,13 @@ object MyTherapy {
     }
 
     // ---------- ajutătoare ----------
+
+    /** Cheia de duplicat nu ține cont de numele sursei, care diferă la importurile mai vechi. */
+    private fun changeKey(c: TreatmentChange): String {
+        val kind = c.kind.substringBefore(" (")
+        val details = c.details.replace(Regex("dedus din istoricul [^)]+"), "dedus din istoric")
+        return "${c.medId}|${c.at}|$kind|$details"
+    }
 
     /** "Medicament 40 mg / 0,8 ml Injektionslösung" → "medicament" */
     fun key(name: String): String {

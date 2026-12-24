@@ -2,7 +2,7 @@
 
 Aplicație Android (Kotlin + Jetpack Compose) pentru evidența tratamentelor: pastile, injecții, picături etc.
 Are mementouri, stoc, rotația locului de injectare, jurnal de doze, istoricul modificărilor de tratament,
-raport PDF pentru medic, sincronizare WebDAV (NAS, Nextcloud etc.) și import din CSV (inclusiv exportul MyTherapy).
+raport PDF pentru medic, sincronizare WebDAV (NAS, Nextcloud etc.) și import din CSV (inclusiv exporturi din aplicații asemănătoare).
 
 Utilizatorul scrie în română. Interfața aplicației e în română, cu diacritice.
 
