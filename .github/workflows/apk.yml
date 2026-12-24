@@ -1,0 +1,139 @@
+# Construieste APK-ul semnat pe GitHub, ca sa nu fie nevoie de PC.
+#  - push pe main            -> pre-release "build-N" cu APK-ul (se pastreaza doar ultimul)
+#  - eticheta vX.Y (release) -> release "vX.Y" cu TratamentulMeu-vX.Y.apk
+#  - manual (Actions -> Run workflow) -> la fel ca un push pe main
+# Secrete necesare (Settings -> Secrets and variables -> Actions):
+#   KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD
+name: APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Sari peste daca acest commit are deja eticheta de versiune
+        id: skip
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        run: |
+          if git ls-remote --tags origin 'refs/tags/v*' | grep -q "^${GITHUB_SHA}"; then
+            echo "Commit-ul are eticheta de versiune; APK-ul se face in rularea pentru eticheta."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        if: success() && steps.skip.outputs.skip != 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+        if: success() && steps.skip.outputs.skip != 'true'
+
+      - name: Cheia de semnare
+        if: success() && steps.skip.outputs.skip != 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Lipsesc secretele de semnare (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD)."
+            exit 1
+          fi
+          # Copierea din Windows poate adauga \r, \n sau spatii: le scoatem.
+          clean() { printf '%s' "$1" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+          SP=$(clean "$KEYSTORE_PASSWORD"); KA=$(clean "$KEY_ALIAS"); KP=$(clean "$KEY_PASSWORD")
+          jks="$RUNNER_TEMP/tratament.jks"
+          if ! printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 -d > "$jks" 2>/dev/null; then
+            echo "::error::KEYSTORE_BASE64 nu e text base64 valid. Copiaza-l din nou cu comanda din PowerShell si inlocuieste secretul."
+            exit 1
+          fi
+          echo "Cheie decodata: $(stat -c%s "$jks") octeti"
+          if ! keytool -list -keystore "$jks" -storepass "$SP" -alias "$KA" > /dev/null 2>&1; then
+            echo "::error::Cheia nu se deschide cu KEYSTORE_PASSWORD si KEY_ALIAS date (parola sau alias gresit, ori cheie copiata incomplet)."
+            exit 1
+          fi
+          {
+            echo "storeFile=$jks"
+            echo "storePassword=$SP"
+            echo "keyAlias=$KA"
+            echo "keyPassword=$KP"
+          } > keystore.properties
+
+      - name: Teste + build
+        if: success() && steps.skip.outputs.skip != 'true'
+        run: |
+          chmod +x gradlew
+          ./gradlew testReleaseUnitTest assembleRelease --console=plain
+
+      - name: Verifica APK-ul (semnat, fara date personale)
+        if: success() && steps.skip.outputs.skip != 'true'
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          test -f "$apk" || { echo "::error::Nu exista APK semnat (app-release.apk)."; exit 1; }
+          leak=$(unzip -Z1 "$apk" | grep -Ei '\.(csv|json)$' | grep -Ev '^(META-INF|kotlin)/' | grep -v '^kotlin-tooling-metadata.json$' || true)
+          if [ -n "$leak" ]; then echo "::error::APK-ul contine fisiere de date: $leak"; exit 1; fi
+          ver=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          echo "VER=$ver" >> "$GITHUB_ENV"
+          # Amprenta certificatului de semnare și suma SHA-256, pentru notele release-ului.
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          cert=$("$apksigner" verify --print-certs "$apk" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
+          test -n "$cert" || { echo "::error::APK-ul nu e semnat corect."; exit 1; }
+          echo "CERT_SHA256=$cert" >> "$GITHUB_ENV"
+          echo "Certificat SHA-256: $cert"
+
+      - name: Sterge cheia
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/tratament.jks"
+
+      - name: Release pentru versiune (vX.Y)
+        if: "success() && steps.skip.outputs.skip != 'true' && startsWith(github.ref, 'refs/tags/v')"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          out="TratamentulMeu-${tag}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$out"
+          sha256sum "$out" > SHA256SUMS.txt
+          notes="$(git log -1 --format=%B "$tag" | head -1)
+
+          Verificare / Verification:
+          - SHA-256 APK: \`$(cut -d' ' -f1 SHA256SUMS.txt)\`
+          - Certificat de semnare / Signing certificate SHA-256: \`$CERT_SHA256\`"
+          gh release create "$tag" "$out" SHA256SUMS.txt --title "Tratamentul meu ${tag}" --notes "$notes" --latest
+
+      - name: Pre-release pentru build de test
+        if: "success() && steps.skip.outputs.skip != 'true' && !startsWith(github.ref, 'refs/tags/v')"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${GITHUB_RUN_NUMBER}"
+          out="TratamentulMeu-${VER}-build${GITHUB_RUN_NUMBER}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$out"
+          # pastreaza doar cel mai nou build de test
+          gh release list --limit 100 --json tagName -q '.[].tagName' | grep '^build-' | while read -r old; do
+            gh release delete "$old" --cleanup-tag -y || true
+          done
+          sha256sum "$out" > SHA256SUMS.txt
+          notes="$(git log -1 --format=%s)
+
+          Verificare / Verification:
+          - SHA-256 APK: \`$(cut -d' ' -f1 SHA256SUMS.txt)\`
+          - Certificat de semnare / Signing certificate SHA-256: \`$CERT_SHA256\`"
+          gh release create "$tag" "$out" SHA256SUMS.txt --prerelease --target "$GITHUB_SHA" \
+            --title "Build de test ${GITHUB_RUN_NUMBER} (bazat pe v${VER})" --notes "$notes"

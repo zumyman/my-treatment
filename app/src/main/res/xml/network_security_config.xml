@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Serverul WebDAV propriu (ex. un NAS din rețeaua locală) poate folosi HTTP simplu sau un certificat propriu.
+  Aplicația le permite doar pentru adrese din rețeaua locală (verificare în sync/WebDav.kt, checkSafe),
+  pentru că aici nu se pot limita intervale de IP-uri.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
