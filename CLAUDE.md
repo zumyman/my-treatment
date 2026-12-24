@@ -12,7 +12,7 @@ Utilizatorul scrie în română. Interfața aplicației e în română, cu diacr
   - `data/Model.kt`: modelul salvat ca JSON (`AppData`, `Medication`, `ScheduleVersion`, `DoseLog`, `TreatmentChange`).
   - `data/Schedule.kt`: calculul dozelor, versiuni de program (`effective`, `current`, `planned`), aderență.
   - `data/Repo.kt`: singurul loc care modifică datele (`mutate` → salvează, reprogramează alarmele, pornește sincronizarea). `Repo.MedEdit` e logica pură a editării, testabilă fără Android.
-  - `data/MyTherapy.kt`: importul din CSV (logică pură, testată în `app/src/test`).
+  - `data/CsvImport.kt`: importul din CSV (logică pură, testată în `app/src/test`).
   - `alarm/`: AlarmManager (o alarmă pe medicament, pentru următoarea doză), notificări cu Luat/Amână/Sărit, repornire după boot.
   - `sync/`: WebDAV (OkHttp) și WorkManager. `report/`: PDF-ul.
   - `ui/`: ecranele Azi, Medicamente, Editare, Istoric, Setări.
@@ -22,7 +22,7 @@ Utilizatorul scrie în română. Interfața aplicației e în română, cu diacr
 
 ```powershell
 # JAVA_HOME și ANDROID_HOME setate (sau $tools în scripts/local.ps1)
-$env:MYTHERAPY_CSV = '<cale către un export MyTherapy>'  # opțional, test pe date reale
+$env:IMPORT_CSV = '<cale către un export real>'  # opțional, test pe date reale
 .\gradlew.bat testReleaseUnitTest assembleRelease --console=plain -q
 ```
 

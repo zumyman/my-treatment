@@ -1,7 +1,7 @@
 <#
   Lanseaza o versiune noua a aplicatiei "Tratamentul meu".
 
-  Pasi: verifica versiunea -> o creste in app/build.gradle.kts -> teste (inclusiv importul MyTherapy
+  Pasi: verifica versiunea -> o creste in app/build.gradle.kts -> teste (inclusiv importul CSV
   pe CSV-ul real, daca exista) -> APK semnat -> verifica ca APK-ul nu contine date personale ->
   copiaza APK-ul ca MyTreatment-v<ver>.apk -> commit + eticheta git -> push pe GitHub (origin)
   -> backup pe NAS (bundle + APK) -> verifica backup-ul prin clonare.
@@ -30,7 +30,7 @@ Set-Location $root
 # Caile de pe acest PC stau in scripts\local.ps1, care NU intra in git (vezi scripts\local.example.ps1):
 #   $tools  = folderul cu jdk\ si sdk\ (altfel se folosesc JAVA_HOME / ANDROID_HOME deja setate)
 #   $nas    = folderul de backup (gol = backup sarit)
-#   $csv    = un export MyTherapy real pentru test (optional)
+#   $csv    = un export CSV real pentru test (optional)
 #   $apkDir = unde se copiaza APK-ul (implicit: folderul de deasupra proiectului)
 $tools = $null; $nas = $null; $csv = $null
 $apkDir = Split-Path $root -Parent
@@ -122,8 +122,8 @@ if (-not $DryRun) {
 }
 
 # --- teste + build ---
-if ($csv -and (Test-Path $csv)) { $env:MYTHERAPY_CSV = $csv; Step 'Teste (inclusiv importul pe CSV-ul MyTherapy real) + build APK' }
-else { Step 'Teste + build APK (CSV-ul MyTherapy nu e disponibil, testul pe date reale se sare)' }
+if ($csv -and (Test-Path $csv)) { $env:IMPORT_CSV = $csv; Step 'Teste (inclusiv importul pe CSV-ul real) + build APK' }
+else { Step 'Teste + build APK (CSV-ul nu e disponibil, testul pe date reale se sare)' }
 & .\gradlew.bat testReleaseUnitTest assembleRelease --console=plain -q
 if ($LASTEXITCODE) {
     if (-not $DryRun) { [IO.File]::WriteAllText($gradle, $orig, $utf8) }

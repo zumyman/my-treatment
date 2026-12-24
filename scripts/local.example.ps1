@@ -7,7 +7,7 @@ $tools = 'C:\android-tools'
 # Folder de backup (ex. pe un NAS); gol = fara backup
 $nas = ''
 
-# Un export MyTherapy real, ca testele sa verifice importul pe date reale
+# Un export CSV real, ca testele sa verifice importul pe date reale
 $csv = ''
 
 # Unde se copiaza APK-ul semnat (implicit: folderul de deasupra proiectului)

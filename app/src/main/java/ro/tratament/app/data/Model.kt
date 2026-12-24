@@ -86,7 +86,7 @@ data class ScheduleVersion(
 enum class DoseStatus(private val ro: String, private val en: String) {
     TAKEN("Luat", "Taken"),
     SKIPPED("Sărit", "Skipped"),
-    /** Nu s-a răspuns la memento (ex. "auto skipped" în MyTherapy). */
+    /** Nu s-a răspuns la memento (ex. "auto skipped" într-un export importat). */
     MISSED("Ratat", "Missed"),
     ;
 

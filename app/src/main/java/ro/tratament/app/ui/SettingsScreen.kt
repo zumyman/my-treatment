@@ -55,7 +55,7 @@ import kotlinx.coroutines.withContext
 import ro.tratament.app.alarm.AlarmScheduler
 import ro.tratament.app.alarm.Notifications
 import ro.tratament.app.data.AppSettings
-import ro.tratament.app.data.MyTherapy
+import ro.tratament.app.data.CsvImport
 import ro.tratament.app.data.Repo
 import ro.tratament.app.data.Schedule
 import ro.tratament.app.report.Report
@@ -93,8 +93,8 @@ fun SettingsScreen(settings: AppSettings, repo: Repo) {
         }
     }
 
-    var importResult by remember { mutableStateOf<MyTherapy.Summary?>(null) }
-    val myTherapyLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+    var importResult by remember { mutableStateOf<CsvImport.Summary?>(null) }
+    val csvLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         busy = true
         status = null
@@ -102,7 +102,7 @@ fun SettingsScreen(settings: AppSettings, repo: Repo) {
             try {
                 importResult = withContext(Dispatchers.IO) {
                     val txt = ctx.contentResolver.openInputStream(uri)!!.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    repo.importMyTherapy(txt)
+                    repo.importCsv(txt)
                 }
             } catch (e: Exception) {
                 status = tr("Import eșuat: ", "Import failed: ") + e.message
@@ -269,7 +269,7 @@ fun SettingsScreen(settings: AppSettings, repo: Repo) {
                 style = MaterialTheme.typography.bodySmall,
             )
             OutlinedButton(enabled = !busy, onClick = {
-                myTherapyLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/octet-stream", "*/*"))
+                csvLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/octet-stream", "*/*"))
             }) { Text(tr("Importă CSV", "Import CSV")) }
 
             SectionTitle(tr("Backup local", "Local backup"))

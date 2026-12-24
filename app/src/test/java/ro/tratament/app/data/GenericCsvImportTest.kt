@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Import dintr-un tabel CSV simplu (nu MyTherapy). Date inventate. */
+/** Import dintr-un tabel CSV simplu (nu export de aplicație). Date inventate. */
 class GenericCsvImportTest {
 
     private val csv = """
@@ -18,8 +18,8 @@ class GenericCsvImportTest {
 
     @Test
     fun importsSimpleTable() {
-        MyTherapy.check(csv)
-        val (data, s) = MyTherapy.importInto(AppData(), csv)
+        CsvImport.check(csv)
+        val (data, s) = CsvImport.importInto(AppData(), csv)
         assertEquals(2, s.medsAdded)
         assertEquals(5, s.doses)
 
@@ -36,14 +36,14 @@ class GenericCsvImportTest {
         assertEquals("500 mg", paraDoses.first().dose)
 
         // Re-import: nu dublează nimic.
-        val (_, s2) = MyTherapy.importInto(data, csv)
+        val (_, s2) = CsvImport.importInto(data, csv)
         assertEquals(0, s2.doses)
     }
 
     @Test
     fun englishCommaSeparatedWithDateTimeColumn() {
         val en = "Date time,Medication,Dose,Status\n2026-03-01 07:30,Ibuprofen,2 tablets,taken\n2026-03-02 07:30,Ibuprofen,2 tablets,skipped\n"
-        val (data, s) = MyTherapy.importInto(AppData(), en)
+        val (data, s) = CsvImport.importInto(AppData(), en)
         assertEquals(1, s.medsAdded)
         val m = data.meds.single()
         assertEquals(MedType.PILL, m.type)
@@ -53,6 +53,6 @@ class GenericCsvImportTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun rejectsUnknownColumns() {
-        MyTherapy.check("a,b,c\n1,2,3\n")
+        CsvImport.check("a,b,c\n1,2,3\n")
     }
 }

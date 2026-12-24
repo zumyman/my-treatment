@@ -8,31 +8,31 @@ import java.io.File
 import java.time.LocalDate
 
 /**
- * Rulează importul pe un export MyTherapy real, dat prin variabila de mediu MYTHERAPY_CSV.
+ * Rulează importul pe un export real, dat prin variabila de mediu IMPORT_CSV.
  * Fără variabilă testul este sărit (fișierul personal nu face parte din proiect).
  */
-class MyTherapyImportTest {
+class CsvImportTest {
 
     @Test
     fun parsesQuotedCsv() {
-        val rows = MyTherapy.parseCsv("a,b,c\n\"x, y\",\"he said \"\"hi\"\"\",z\r\n")
+        val rows = CsvImport.parseCsv("a,b,c\n\"x, y\",\"he said \"\"hi\"\"\",z\r\n")
         assertEquals(listOf("x, y", "he said \"hi\"", "z"), rows[1])
     }
 
     @Test
     fun mergesTypos() {
-        assertTrue(MyTherapy.similar(MyTherapy.key("Amoxicilna"), MyTherapy.key("Amoxicilina 500 mg Kapseln")))
-        assertTrue(MyTherapy.similar(MyTherapy.key("Ibuprofn"), MyTherapy.key("Ibuprofen")))
-        assertTrue(!MyTherapy.similar(MyTherapy.key("Vitamina D"), MyTherapy.key("Vitamina C")))
+        assertTrue(CsvImport.similar(CsvImport.key("Amoxicilna"), CsvImport.key("Amoxicilina 500 mg Kapseln")))
+        assertTrue(CsvImport.similar(CsvImport.key("Ibuprofn"), CsvImport.key("Ibuprofen")))
+        assertTrue(!CsvImport.similar(CsvImport.key("Vitamina D"), CsvImport.key("Vitamina C")))
     }
 
     @Test
     fun realExport() {
-        val path = System.getenv("MYTHERAPY_CSV")
+        val path = System.getenv("IMPORT_CSV")
         assumeTrue(path != null && File(path).exists())
         val csv = File(path!!).readText()
 
-        val (data, s) = MyTherapy.importInto(AppData(), csv)
+        val (data, s) = CsvImport.importInto(AppData(), csv)
         println("SUMAR: $s")
         data.meds.sortedBy { it.name }.forEach { m ->
             val e = Schedule.current(m)
@@ -55,7 +55,7 @@ class MyTherapyImportTest {
         }
 
         // Re-import: nu dublează nimic.
-        val (again, s2) = MyTherapy.importInto(data, csv)
+        val (again, s2) = CsvImport.importInto(data, csv)
         println("RE-IMPORT: $s2")
         assertEquals(0, s2.doses)
         assertEquals(data.meds.size, again.meds.size)

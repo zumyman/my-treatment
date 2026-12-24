@@ -10,12 +10,12 @@ import kotlin.math.ceil
 import kotlin.math.max
 
 /**
- * Import din CSV: exportul aplicației MyTherapy
+ * Import din CSV: exportul unei aplicații de evidență a medicamentelor
  * (coloane: actual_date, scheduled_date, type, name, value, unit, status, note)
  * sau orice tabel simplu cu dată/oră, medicament și, opțional, doză și stare (vezi `genericRows`).
  * Formatul se recunoaște singur. Adaugă la datele existente; un import repetat nu dublează nimic.
  */
-object MyTherapy {
+object CsvImport {
     data class Summary(
         val medsAdded: Int,
         val medsMerged: Int,
@@ -36,7 +36,7 @@ object MyTherapy {
         val unit: String,
         val status: String,
         val note: String,
-        /** Doza ca text liber (CSV generic, ex. „500 mg”); null la MyTherapy. */
+        /** Doza ca text liber (CSV generic, ex. „500 mg”); null la exportul de aplicație. */
         val doseText: String? = null,
     )
 
@@ -61,11 +61,11 @@ object MyTherapy {
         val table = parseCsv(text, delimiterOf(text))
         require(table.isNotEmpty()) { tr("Fișierul este gol.", "The file is empty.") }
         val h = table[0].map { it.trim().lowercase() }
-        return if ("scheduled_date" in h && "type" in h && "name" in h && "status" in h) Parsed(myTherapyRows(table), "CSV")
+        return if ("scheduled_date" in h && "type" in h && "name" in h && "status" in h) Parsed(appExportRows(table), "CSV")
         else Parsed(genericRows(table), "CSV")
     }
 
-    private fun myTherapyRows(table: List<List<String>>): List<Row> {
+    private fun appExportRows(table: List<List<String>>): List<Row> {
         val h = table[0].map { it.trim().lowercase() }
         val cSched = h.indexOf("scheduled_date")
         val cAct = h.indexOf("actual_date")
@@ -127,7 +127,7 @@ object MyTherapy {
         }
     }
 
-    /** Unitatea dintr-o doză scrisă liber („2 pastile”, „1 tablet”) în forma folosită de MyTherapy. */
+    /** Unitatea dintr-o doză scrisă liber („2 pastile”, „1 tablet”) în forma folosită la import. */
     private fun unitWord(w: String): String? {
         val v = w.trim().lowercase()
         return when {

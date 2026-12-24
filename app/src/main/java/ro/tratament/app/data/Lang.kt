@@ -79,7 +79,6 @@ object Lang {
         "Oprire tratament" to "Treatment stopped",
         "Șters din listă" to "Removed from list",
         KIND_REFILL to "Stock refilled",
-        "Notă (MyTherapy)" to "Note (MyTherapy)",
         "Notă (CSV)" to "Note (CSV)",
     )
 
@@ -96,9 +95,6 @@ object Lang {
     /** Ordinea contează: întâi expresiile mai lungi. */
     private val PHRASES: List<Pair<Regex, String>> = listOf(
         "Intervalul se numără de la ultima doză:" to "Interval counted from the last dose:",
-        "Ultima doză înregistrată în MyTherapy:" to "Last dose recorded in MyTherapy:",
-        "Importat din MyTherapy" to "Imported from MyTherapy",
-        "Importat din CSV" to "Imported from CSV",
         "Ultima doză înregistrată în CSV:" to "Last dose recorded in the CSV:",
         "Cantitate pe doză:" to "Amount per dose:",
         "Se aplică de la:" to "Applies from:",
@@ -111,6 +107,9 @@ object Lang {
         "Nume:" to "Name:",
         "Tip:" to "Type:",
     ).map { (ro, en) -> Regex(Regex.escape(ro)) to en } + listOf(
+        // Sursa importului se păstrează așa cum a fost salvată (și la importurile mai vechi).
+        Regex("Ultima doză înregistrată în (\\p{L}+):") to "Last dose recorded in $1:",
+        Regex("Importat din (\\p{L}+)") to "Imported from $1",
         Regex("(^|\\n|→ |: )Din ") to "$1From ",
         Regex("La fiecare (\\d+) zile") to "Every $1 days",
         Regex("Zilnic") to "Daily",
@@ -121,7 +120,11 @@ object Lang {
     private val DAY_LIST = Regex("(?<![\\p{L}])(L|Ma|Mi|J|V|S|D)(?=(, (L|Ma|Mi|J|V|S|D))* at \\d)")
 
     /** Tipul unei modificări din istoric, în limba interfeței. */
-    fun kind(k: String): String = if (isEn) KINDS[k]?.let(::fromEn) ?: k else k
+    fun kind(k: String): String = when {
+        !isEn -> k
+        k.startsWith("Notă (") -> fromEn("Note (CSV)").replace("CSV", k.substringAfter("(").removeSuffix(")"))
+        else -> KINDS[k]?.let(::fromEn) ?: k
+    }
 
     /** Locul injecției (salvat în română), în limba interfeței. */
     fun site(s: String): String = if (isEn) SITES[s]?.let(::fromEn) ?: s else s

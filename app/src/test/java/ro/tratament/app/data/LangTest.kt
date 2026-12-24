@@ -28,6 +28,8 @@ class LangTest {
         assertEquals("+30 pcs (total 40)", Lang.stored("+30 buc (total 40)"))
         assertEquals("From 01.01.2027: 500 mg · Every 7 days at 09:00", Lang.stored("Din 01.01.2027: 500 mg · La fiecare 7 zile la 09:00"))
         assertEquals("Treatment stopped", Lang.kind("Oprire tratament"))
+        assertEquals("Note (Alta)", Lang.kind("Notă (Alta)"))
+        assertEquals("Imported from Alta", Lang.stored("Importat din Alta"))
         assertEquals("Left thigh", Lang.site("Coapsă stângă"))
     }
 

@@ -80,12 +80,12 @@ class Repo private constructor(private val ctx: Context) {
         mutate(sync = syncAfter) { d }
     }
 
-    /** Import din CSV (MyTherapy sau tabel simplu). Verificarea se face înainte, ca erorile să fie în limba interfeței. */
-    fun importMyTherapy(csv: String): MyTherapy.Summary {
-        MyTherapy.check(csv)
-        var summary: MyTherapy.Summary? = null
+    /** Import din CSV (export de aplicație sau tabel simplu). Verificarea se face înainte, ca erorile să fie în limba interfeței. */
+    fun importCsv(csv: String): CsvImport.Summary {
+        CsvImport.check(csv)
+        var summary: CsvImport.Summary? = null
         mutate { d ->
-            val (nd, s) = MyTherapy.importInto(d, csv)
+            val (nd, s) = CsvImport.importInto(d, csv)
             summary = s
             nd
         }
