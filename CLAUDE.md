@@ -41,4 +41,5 @@ Nu există emulator. Ce ține de Android (UI, notificări, alarme) nu poate fi v
 - **Cheia de semnare** (`tratament.jks`, `keystore.properties`) nu se regenerează și nu intră în git. Unde e copia de rezervă scrie în `CLAUDE.local.md`.
 - **GitHub:** codul e și pe GitHub (remote `origin`, ramura `main`), ca utilizatorul să poată lucra și de pe telefon. Înainte să lucrezi pe PC, rulează `git pull`; după modificări, fă commit și `git push`. Cheia de semnare, APK-urile și datele personale nu se urcă niciodată pe GitHub.
 - **Backup:** scriptul de release poate pune un `git bundle` și APK-ul într-un folder de backup (`$nas` din `scripts/local.ps1`). Nu modifica `safe.directory` sau alte setări globale ale Git.
+- **Commit-uri:** fără linii `Co-Authored-By` sau alte mențiuni în mesaj (decizia utilizatorului pentru repo-ul public).
 - PowerShell 5.1: scripturile `.ps1` rămân fără diacritice (se citesc ca ANSI). Fișierele Kotlin se scriu în UTF-8 fără BOM.

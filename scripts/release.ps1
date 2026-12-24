@@ -159,7 +159,7 @@ Step "APK: $dest"
 # --- git ---
 Step "Git: commit + eticheta v$Version"
 git add -A
-$msg = "My Treatment v${Version}: $Message`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+$msg = "My Treatment v${Version}: $Message"
 git -c user.name='Tratamentul meu' -c user.email='tratament@localhost' commit -q -m $msg
 if ($LASTEXITCODE) { Fail 'git commit a esuat' }
 git tag "v$Version"
